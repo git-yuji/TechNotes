@@ -1,65 +1,48 @@
 import Link from "next/link";
 import type { Note } from "@/types/note";
 
-type NoteCardProps = {
-	note: Note;
-};
-
-const dateFormatter = new Intl.DateTimeFormat("ja-JP", {
-	year: "numeric",
-	month: "long",
-	day: "numeric",
-	timeZone: "Asia/Tokyo",
-});
-
-export function NoteCard({ note }: NoteCardProps) {
+export function NoteTags({ tags }: { tags: string[] }) {
 	return (
-		<article className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md sm:p-6 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-sky-600">
-			<div className="mb-5">
-				<Link
-					href={{ pathname: "/", query: { category: note.category } }}
-					className="inline-flex rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 outline-none transition hover:bg-sky-100 hover:text-sky-900 focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:bg-sky-950 dark:text-sky-300 dark:hover:bg-sky-900 dark:hover:text-sky-200 dark:focus-visible:ring-offset-slate-900"
-				>
+		<ul className="flex flex-wrap gap-x-3" aria-label="タグ">
+			{tags.map((tag) => (
+				<li key={tag}>
+					<Link href={{ pathname: "/", query: { tag } }} className="tag">
+						#{tag}
+					</Link>
+				</li>
+			))}
+		</ul>
+	);
+}
+
+export function NoteCard({ note }: { note: Note }) {
+	return (
+		<article className="panel note-card group">
+			<div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+				<time dateTime={note.updatedAt} className="flex items-center gap-2 text-[0.8125rem] text-muted tabular-nums">
+					<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" className="size-4">
+						<rect x="3" y="5" width="18" height="16" rx="3" />
+						<path d="M7 3v4m10-4v4M3 10h18" />
+					</svg>
+					<span className="sr-only">更新日</span>
+					{note.updatedAt.replaceAll("-", ".")}
+				</time>
+				<Link href={{ pathname: "/", query: { category: note.category } }} className="category">
 					{note.category}
 				</Link>
 			</div>
-
-			<h2 className="text-lg font-bold leading-7 tracking-tight text-slate-900 sm:text-xl dark:text-slate-100">
+			<h3 className="text-lg leading-relaxed font-bold sm:text-xl">{note.title}</h3>
+			<div className="mt-auto flex items-end justify-between gap-3">
+				<NoteTags tags={note.tags} />
 				<Link
 					href={`/notes/${note.id}`}
-					className="outline-none transition-colors hover:text-sky-700 focus-visible:rounded focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-4 dark:hover:text-sky-300 dark:focus-visible:ring-offset-slate-900"
+					aria-label={`${note.title}を読む`}
+					className="flex shrink-0 items-center gap-2 py-1 text-sm font-bold text-accent after:absolute after:inset-0 after:rounded-[inherit]"
 				>
-					{note.title}
-				</Link>
-			</h2>
-
-			<ul className="mt-5 flex flex-wrap gap-2" aria-label="タグ">
-				{note.tags.map((tag) => (
-					<li key={tag}>
-						<Link
-							href={{ pathname: "/", query: { tag } }}
-							className="inline-flex rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 outline-none transition hover:bg-sky-100 hover:text-sky-800 focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-sky-900 dark:hover:text-sky-200 dark:focus-visible:ring-offset-slate-900"
-						>
-							#{tag}
-						</Link>
-					</li>
-				))}
-			</ul>
-
-			<div className="mt-auto flex items-end justify-between gap-4 border-t border-slate-100 pt-5 dark:border-slate-800">
-				<p className="text-xs text-slate-500 dark:text-slate-400">
-					<span className="block font-medium text-slate-400 dark:text-slate-400">更新日</span>
-					<time dateTime={note.updatedAt}>{dateFormatter.format(new Date(`${note.updatedAt}T00:00:00+09:00`))}</time>
-				</p>
-				<Link
-					href={`/notes/${note.id}`}
-					className="inline-flex items-center gap-1 text-sm font-semibold text-sky-700 outline-none transition hover:text-sky-900 focus-visible:rounded focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-4 dark:text-sky-300 dark:hover:text-sky-200 dark:focus-visible:ring-offset-slate-900"
-					aria-label={`${note.title}の詳細を見る`}
-				>
-					詳細を見る
-					<span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
-						→
-					</span>
+					読む
+					<svg aria-hidden="true" className="size-5 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+						<path d="M3 12h17m-6-6 6 6-6 6" />
+					</svg>
 				</Link>
 			</div>
 		</article>
