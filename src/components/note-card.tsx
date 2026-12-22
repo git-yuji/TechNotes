@@ -1,19 +1,6 @@
 import Link from "next/link";
+import { NoteTags } from "@/components/note-tags";
 import type { Note } from "@/types/note";
-
-export function NoteTags({ tags }: { tags: string[] }) {
-	return (
-		<ul className="flex flex-wrap gap-x-3" aria-label="タグ">
-			{tags.map((tag) => (
-				<li key={tag}>
-					<Link href={{ pathname: "/", query: { tag } }} className="tag">
-						#{tag}
-					</Link>
-				</li>
-			))}
-		</ul>
-	);
-}
 
 export function NoteCard({ note }: { note: Note }) {
 	return (

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { NoteTags } from "@/components/note-card";
+import { NoteTags } from "@/components/note-tags";
 import { notFound } from "next/navigation";
 import { MarkdownContent } from "@/components/markdown-content";
 import { getNoteById, getNoteIds } from "@/lib/notes";
