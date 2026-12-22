@@ -13,6 +13,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "test": "node --test",
     "notes:generate": "node scripts/generate-notes.mjs",
     "deploy": "npm run notes:generate && opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "npm run notes:generate && opennextjs-cloudflare build && opennextjs-cloudflare upload",

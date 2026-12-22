@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
@@ -30,6 +31,29 @@ const notes = await Promise.all(
 		};
 	}),
 );
+
+function checkHeadingLinks(html, path) {
+	// 本文の外にあるナビゲーションやメモの見出しは対象外。
+	const content = html.match(/<section\b[^>]*\saria-label="本文"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+	assert.ok(content, `${path}: 本文が見つかりません。`);
+
+	const toc = content.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+	const targets = Array.from((toc ?? "").matchAll(/<a\b[^>]*\shref="([^"]*)"/g), (match) => match[1]);
+	const ids = new Set();
+
+	for (const [, attributes, innerHtml] of content.matchAll(/<h[23]\b([^>]*)>([\s\S]*?)<\/h[23]>/g)) {
+		const id = attributes.match(/\sid="([^"]+)"/)?.[1];
+		assert.ok(id, `${path}: 本文の${ids.size + 1}番目の見出しにIDがありません。`);
+		assert.ok(!ids.has(id), `${path}: 見出しID「${id}」が重複しています。`);
+		ids.add(id);
+
+		// 見出し内の通常のMarkdownリンクと、見出し自身へのリンクを区別する。
+		const link = innerHtml.match(/<a\b[^>]*\saria-label="[^"]*へのリンク"[^>]*>/)?.[0];
+		assert.equal(link?.match(/\shref="([^"]*)"/)?.[1], `#${id}`, `${path}: 「${id}」の見出しリンクが不正です。`);
+	}
+
+	assert.deepEqual(targets, Array.from(ids, (id) => `#${id}`), `${path}: 目次と本文の見出しが一致しません。`);
+}
 
 const wrangler = spawn(
 	wranglerCommand,
@@ -98,6 +122,7 @@ try {
 			throw new Error(`/notes/${note.id} の表示確認に失敗しました（HTTP ${response.status}）。`);
 		}
 
+		checkHeadingLinks(body, `/notes/${note.id}`);
 		console.log(`✓ ${response.status} /notes/${note.id}`);
 	}
 
