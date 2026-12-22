@@ -1,11 +1,12 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename, join, relative, resolve } from "node:path";
+import { categories } from "../src/data/categories.ts";
 
 const projectRoot = resolve(import.meta.dirname, "..");
 const notesDirectory = join(projectRoot, "content", "notes");
 const outputDirectory = join(projectRoot, "src", "generated");
 const outputFile = join(outputDirectory, "notes.ts");
-const allowedCategories = new Set(["学習", "設定手順", "トラブルシューティング", "備忘録"]);
+const allowedCategories = new Set(categories);
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
 function parseFrontmatter(source, sourceFile) {
