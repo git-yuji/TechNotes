@@ -30,7 +30,8 @@ function getHeadingSlug(text: string) {
 
 export function extractMarkdownHeadings(markdown: string): MarkdownHeading[] {
 	const headings: MarkdownHeading[] = [];
-	const slugCounts = new Map<string, number>();
+	const usedIds = new Set<string>();
+	const lastSuffixBySlug = new Map<string, number>();
 	let fence: { marker: "`" | "~"; length: number } | undefined;
 	let offset = 0;
 
@@ -60,10 +61,18 @@ export function extractMarkdownHeadings(markdown: string): MarkdownHeading[] {
 
 				if (text) {
 					const baseSlug = getHeadingSlug(text);
-					const count = (slugCounts.get(baseSlug) ?? 0) + 1;
-					slugCounts.set(baseSlug, count);
+					let id = baseSlug;
+					let suffix = lastSuffixBySlug.get(baseSlug) ?? 1;
+
+					while (usedIds.has(id)) {
+						suffix += 1;
+						id = `${baseSlug}-${suffix}`;
+					}
+
+					usedIds.add(id);
+					lastSuffixBySlug.set(baseSlug, suffix);
 					headings.push({
-						id: count === 1 ? baseSlug : `${baseSlug}-${count}`,
+						id,
 						level: headingMatch[1].length as 2 | 3,
 						text,
 						offset,

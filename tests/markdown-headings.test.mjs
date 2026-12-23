@@ -25,6 +25,18 @@ test("正規化後のIDが重複するとH2・H3を通して連番を付ける",
 	assert.deepEqual(headings.map(({ id }) => id), ["api", "api-2", "api-3", "api-の例"]);
 });
 
+test("見出し名が先に生成した連番付きIDと重なる場合はその見出し名に連番を付ける", () => {
+	const headings = extractMarkdownHeadings("## 手順\n### 手順\n## 手順-2");
+
+	assert.deepEqual(headings.map(({ id }) => id), ["手順", "手順-2", "手順-2-2"]);
+});
+
+test("連番付きIDが先に別の見出しで使われている場合は次の連番を使う", () => {
+	const headings = extractMarkdownHeadings("### 手順-2\n### 手順\n## 手順");
+
+	assert.deepEqual(headings.map(({ id }) => id), ["手順-2", "手順", "手順-3"]);
+});
+
 test("インラインコードとMarkdownリンクはコードの内容とリンクテキストを使う", () => {
 	const markdown = "## `npm ci` と [Node.js](https://nodejs.org/)";
 
