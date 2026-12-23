@@ -27,6 +27,9 @@ jobs:
       - name: 依存関係をインストール
         run: npm ci
 
+      - name: Markdown見出しのテストを実行
+        run: npm test
+
       - name: ノートの書式を検証
         run: npm run notes:check
 
