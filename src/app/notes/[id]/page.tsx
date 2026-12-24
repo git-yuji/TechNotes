@@ -53,16 +53,8 @@ export default async function NoteDetailPage({ params }: NoteDetailPageProps) {
 
 	return (
 		<main className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
-			<nav className="flex flex-wrap items-center justify-between gap-3 text-sm font-semibold text-accent">
-				<Link href="/" className="py-2 hover:underline">← ノート一覧へ戻る</Link>
-				<a
-					href={`https://github.com/git-yuji/TechNotes/edit/main/${note.sourceFile}`}
-					target="_blank"
-					rel="noreferrer"
-					className="rounded-full border border-line bg-surface px-4 py-2 hover:border-accent/40"
-				>
-					GitHubで編集
-				</a>
+			<nav className="text-sm font-semibold text-accent">
+				<Link href="/" className="inline-block py-2 hover:underline">← ノート一覧へ戻る</Link>
 			</nav>
 
 			<article className="mt-6 wrap-anywhere">
