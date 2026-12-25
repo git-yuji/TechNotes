@@ -43,6 +43,14 @@ export async function generateMetadata({ params }: NoteDetailPageProps): Promise
 	};
 }
 
+function NotesBackLink() {
+	return (
+		<nav className="text-sm font-semibold text-accent">
+			<Link href="/" className="inline-block py-2 hover:underline">← ノート一覧へ戻る</Link>
+		</nav>
+	);
+}
+
 export default async function NoteDetailPage({ params }: NoteDetailPageProps) {
 	const { id } = await params;
 	const note = await getNoteById(id);
@@ -53,11 +61,9 @@ export default async function NoteDetailPage({ params }: NoteDetailPageProps) {
 
 	return (
 		<main className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
-			<nav className="text-sm font-semibold text-accent">
-				<Link href="/" className="inline-block py-2 hover:underline">← ノート一覧へ戻る</Link>
-			</nav>
+			<NotesBackLink />
 
-			<article className="mt-6 wrap-anywhere">
+			<article className="my-6 wrap-anywhere">
 				<header className="panel p-5 sm:p-8">
 					<Link href={{ pathname: "/", query: { category: note.category } }} className="category">
 						{note.category}
@@ -96,6 +102,8 @@ export default async function NoteDetailPage({ params }: NoteDetailPageProps) {
 					</aside>
 				)}
 			</article>
+
+			<NotesBackLink />
 		</main>
 	);
 }
