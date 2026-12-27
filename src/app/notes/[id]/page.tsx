@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NoteCard } from "@/components/note-card";
 import { NoteTags } from "@/components/note-tags";
 import { notFound } from "next/navigation";
 import { MarkdownContent } from "@/components/markdown-content";
-import { getNoteById, getNoteIds } from "@/lib/notes";
+import { getNoteById, getNoteIds, getNotes } from "@/lib/notes";
+import { selectRelatedNotes } from "@/lib/related-notes";
 
 type NoteDetailPageProps = {
 	params: Promise<{ id: string }>;
@@ -59,6 +61,8 @@ export default async function NoteDetailPage({ params }: NoteDetailPageProps) {
 		notFound();
 	}
 
+	const relatedNotes = selectRelatedNotes(note, await getNotes());
+
 	return (
 		<main className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
 			<NotesBackLink />
@@ -102,6 +106,19 @@ export default async function NoteDetailPage({ params }: NoteDetailPageProps) {
 					</aside>
 				)}
 			</article>
+
+			{relatedNotes.length > 0 && (
+				<section className="mb-6" aria-labelledby="related-notes-heading">
+					<h2 id="related-notes-heading" className="mb-4 text-xl font-bold sm:text-2xl">
+						関連記事
+					</h2>
+					<div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-3 sm:gap-4">
+						{relatedNotes.map((relatedNote) => (
+							<NoteCard key={relatedNote.id} note={relatedNote} />
+						))}
+					</div>
+				</section>
+			)}
 
 			<NotesBackLink />
 		</main>
